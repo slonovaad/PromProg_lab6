@@ -1,0 +1,38 @@
+db-secret.yaml
+
+.git/
+.gitignore
+README.md
+docker-compose*.yml
+.dockerignore
+*.md
+
+config.toml.example
+
+node_modules/
+.next/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+tests/
+__tests__/
+
+# Environment variables
+.env*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+
+# Docker
+Dockerfile
+.dockerignore

@@ -1,0 +1,25 @@
+node_modules/
+coverage/
+test-results/
+.next/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+config.toml.example
+.env*
+!.env.example
+
+.vscode/
+.idea/
+
+
+.DS_Store
+Thumbs.db
+
+
+.git/
+
+# Docker
+Dockerfile
+.dockerignore
