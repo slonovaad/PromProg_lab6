@@ -1,3 +1,11 @@
+values-prod-secret.yaml
+secrets/
+
+**/values-prod-secret.yaml
+*/secrets/
+infra/helm/postgresql/values-prod.yaml
+k8s/helm/todo-app/values-prod.yaml
+
 db-secret.yaml
 
 .DS_Store

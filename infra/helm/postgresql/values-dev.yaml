@@ -1,0 +1,7 @@
+postgres:
+  user: todo_user
+  password: devpassword123
+  db: todo_dev
+  port: 5432
+  storage: 2Gi
+  image: postgres:15-alpine

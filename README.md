@@ -17,29 +17,79 @@ ToDo List приложение с бэкендом на Python (Flask), фрон
 - [Фронтенд](https://hub.docker.com/repository/docker/annsln/todo-app-frontend/general)
 
 ## Инструкции к запуску
-**Создание secret:**
+**Создание infra/helm/postgresql/values-prod.yaml:**
 
 ```
-kubectl create secret generic db-secret \
---from-literal=POSTGRES_USER=username \
---from-literal=POSTGRES_PASSWORD=password \
---from-literal=POSTGRES_DB=appdb
+postgres:
+  user: todo_user
+  password: <Пароль>
+  db: todo_prod
+  port: 5432
+  storage: 10Gi
+  image: postgres:15-alpine
 ```
 
-Где ```username``` - имя пользователя postgres, ```password``` - пароль, ```appdb``` - название базы данных.
+**Создание k8s/helm/todo-app/values-prod.yaml:**
 
-**Применение манифестов:**
 ```
-kubectl apply -f db-pvc.yaml
-kubectl apply -f db-deployment.yaml
-kubectl apply -f db-service.yaml
-kubectl apply -f backend-configmap.yaml
-kubectl apply -f backend-deployment.yaml
-kubectl apply -f backend-service.yaml
-kubectl apply -f frontend-configmap.yaml
-kubectl apply -f frontend-deployment.yaml
-kubectl apply -f frontend-service.yaml
-kubectl apply -f ingress.yaml
+backend:
+  image: annsln/todo-app-backend:main
+  replicas: 2
+  databaseUrl: "postgresql://todo_user:<Пароль>@postgresql:5432/todo_prod"
+  flask:
+    port: "5000"
+    env: "production"
+    debug: "false"
+
+frontend:
+  image: annsln/todo-app-frontend:ingress
+  replicas: 2
+  apiUrl: "http://backend:5000/api"
+
+ingress:
+  host: todo-app.local
+```
+
+**Деплой инфраструктуры:**
+
+```
+# dev
+kubectl create namespace dev
+helm upgrade --install postgresql infra/helm/postgresql \
+  -f infra/helm/postgresql/values-dev.yaml \
+  -n dev
+
+# prod
+kubectl create namespace prod
+helm upgrade --install postgresql infra/helm/postgresql \
+  -f infra/helm/postgresql/values-prod.yaml \
+  -n prod
+```
+
+**Деплой приложения:**
+
+Через Kustomize:
+
+```
+# dev
+kubectl apply -k k8s/kustomization/overlays/dev
+
+# prod
+kubectl apply -k k8s/kustomization/overlays/prod
+```
+
+Через Helm:
+
+```
+# dev
+helm upgrade --install todo-app k8s/helm/todo-app \
+  -f k8s/helm/todo-app/values-dev.yaml \
+  -n dev
+
+# prod
+helm upgrade --install todo-app k8s/helm/todo-app \
+  -f k8s/helm/todo-app/values-prod.yaml \
+  -n prod
 ```
 
 **Маршрутизация домена:**
@@ -52,5 +102,19 @@ kubectl apply -f ingress.yaml
  - Windows: ```C:\Windows\System32\drivers\etc\hosts```
  - Linux/macOS: ```/etc/hosts```
 
+**Проверка работоспособности:**
+
+```
+# Healthcheck бэкенда
+curl http://todo-app.local/api/health
+
+# Проверка API
+curl http://todo-app.local/api/todos
+
+# Создание тестовой задачи
+curl -X POST http://todo-app.local/api/todos \
+  -H "Content-Type: application/json" \
+  -d '{"title": "test todo"}'
+```
 
 Сайт будет доступен по адресу ```todo-app.local```

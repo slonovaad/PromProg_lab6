@@ -1,0 +1,16 @@
+backend:
+  image: annsln/todo-app-backend:main
+  replicas: 1
+  databaseUrl: "postgresql://todo_user:devpassword123@postgresql:5432/todo_dev"
+  flask:
+    port: "5000"
+    env: "development"
+    debug: "true"
+
+frontend:
+  image: annsln/todo-app-frontend:ingress
+  replicas: 1
+  apiUrl: "http://backend:5000/api"
+
+ingress:
+  host: todo-app-dev.local

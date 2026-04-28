@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: {{ .Values.backend.replicas }}
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: backend
+        image: {{ .Values.backend.image }}
+        env:
+        - name: DATABASE_URL
+          value: {{ .Values.backend.databaseUrl | quote }}
+        - name: FLASK_PORT
+          value: {{ .Values.backend.flask.port | quote }}
+        - name: FLASK_ENV
+          value: {{ .Values.backend.flask.env | quote }}
+        - name: FLASK_DEBUG
+          value: {{ .Values.backend.flask.debug | quote }}
+        ports:
+        - containerPort: 5000
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 5000
+          initialDelaySeconds: 40
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 5000
+          initialDelaySeconds: 20
+          periodSeconds: 10
